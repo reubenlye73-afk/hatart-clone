@@ -1,0 +1,59 @@
+
+body {
+  margin: 0;
+  padding: 0;
+}
+
+nav {
+  width: 100%;
+  background-color: #3bc206;
+}
+
+nav ul {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: 64px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+nav li {
+  display: flex;
+}
+
+/* Keep the logo and Create on the left; push later items right */
+nav li:nth-child(3) {
+  margin-left: auto;
+}
+
+nav a {
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  background-color: #3BC206;
+  color: white;
+  font-size: 16px;
+  text-decoration: none;
+  border-radius: 0;
+}
+
+/* Logo: 100px wide, without a button background or hover effect */
+nav li:first-child a {
+  padding: 0;
+  background: transparent;
+}
+
+nav li:first-child img {
+  display: block;
+  width: 120px;
+  height: auto;
+}
+
+/* Hover effect for buttons, not the logo */
+nav li:not(:first-child) a:hover {
+  background-color: #268900;
+}
+
+

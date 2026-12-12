@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>HatArt</title>
+  </head>
+  <body>
+    <header>
+      <link rel="stylesheet" href="style.css">
+  <nav aria-label="Main Navigation">
+    <ul>
+      <li><a href="index.html" aria-current="page"><img src="logo.png" alt="The logo of HatArt" width="120" height="35"></a></li>
+       <li><a href="create.html">Create</a></li>
+      <li><a href="signin.html">Sign In</a></li>
+      <li><a href="join.html">Join</a></li>
+    </ul>
+  </nav>
+    </header>
+    <h1> We are so excited to see you here! </h1>
+    <h3> Type in your Email your Birthday and your Username and Password! </h3>
+    <form id="signupForm">
+    <label for="email">Email:</label><br>
+    <input type="email" id="email" required><br><br>
+
+    <label for="birthday">Birthday:</label><br>
+    <input type="date" id="birthday" required><br><br>
+
+    <label for="username">Username:</label><br>
+    <input type="text" id="username" required><br><br>
+
+    <label for="password">Password:</label><br>
+    <input type="password" id="password" required><br><br>
+
+    <button type="submit">Join HatArt</button>
+  </form>
+
+  <p id="message" style="font-weight: bold;"></p>
+
+  <script>
+    document.getElementById("signupForm").addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      const birthdayInput = document.getElementById("birthday").value;
+      const birthDate = new Date(birthdayInput);
+      const today = new Date();
+
+      let age = today.getFullYear() - birthDate.getFullYear();
+      const monthDifference = today.getMonth() - birthDate.getMonth();
+
+      if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < birthDate.getDate())) {
+        age--;
+      }
+
+      const message = document.getElementById("message");
+      if (age < 13) {
+        message.style.color = "red";
+        message.textContent = "Sorry, you have to be 13+ to use HatArt for now :(";
+        return;
+      }
+
+      const username = document.getElementById("username").value;
+      try {
+        const response = await fetch("/api/signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: document.getElementById("email").value,
+            birthday: birthdayInput,
+            username: username,
+            password: document.getElementById("password").value
+          })
+        });
+        const result = await response.json().catch(() => ({}));
+
+        if (response.ok) {
+          message.style.color = "green";
+          message.textContent = "Account created! Welcome to HatArt, " + username + "!";
+          document.getElementById("signupForm").reset();
+        } else {
+          message.style.color = "red";
+          message.textContent = result.error || "Something went wrong. Please try again later.";
+        }
+      } catch (error) {
+        message.style.color = "red";
+        message.textContent = "Couldn't reach the HatArt server.";
+      }
+    });
+  </script>
+  </body>
+</html>

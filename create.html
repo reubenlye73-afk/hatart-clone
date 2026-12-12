@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>HatArt</title>
+  </head>
+  <body>
+    <header>
+      <link rel="stylesheet" href="style.css">
+  <nav aria-label="Main Navigation">
+    <ul>
+      <li><a href="index.html" aria-current="page"><img src="logo.png" alt="The logo of HatArt" width="120" height="35"></a></li>
+      <label for="artname">Art Name:</label>
+<input type="text" id="artname" name="artname hi"width="20" height="35"> 
+    </ul>
+  </nav>
+    </header>
+    <div>
+  <button id="brushBtn">Brush</button>
+  <button id="eraserBtn">Eraser</button>
+</div>
+    <!-- 1. The Canvas Element -->
+<canvas id="artCanvas" width="400" height="400"></canvas>
+
+<!-- 2. CSS to make it a visible square & mobile-friendly -->
+<style>
+  #artCanvas {
+    border: 3px solid #000; /* Creates the visible square boundary */
+    touch-action: none;     /* Stops mobile screens from scrolling while drawing */
+    max-width: 100%;        /* Keeps the square from overflowing small screens */
+    height: auto;           /* Maintains the square shape when resized */
+    cursor: crosshair;      /* Gives a drawing pointer on desktop */
+  }
+</style>
+
+<!-- 3. JavaScript for drawing with mouse and touch -->
+<script>
+  const canvas = document.getElementById('artCanvas');
+  const ctx = canvas.getContext('2d');
+  let isDrawing = false;
+
+  // Brush settings
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#000000';
+const brushBtn = document.getElementById('brushBtn');
+  const eraserBtn = document.getElementById('eraserBtn');
+
+  brushBtn.addEventListener('click', () => {
+    ctx.globalCompositeOperation = 'source-over'; // Normal drawing mode
+    ctx.lineWidth = 4;                            // Normal brush size
+  });
+
+  eraserBtn.addEventListener('click', () => {
+    ctx.globalCompositeOperation = 'destination-out'; // True eraser mode
+    ctx.lineWidth = 20;                               // Bigger size for erasing
+  });
+  // Helper to get exact coordinates on both desktop and scaled mobile screens
+  function getCoords(e) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY
+    };
+  }
+
+  // Pointer events handle BOTH mouse clicks and mobile touch automatically
+  canvas.addEventListener('pointerdown', (e) => {
+    isDrawing = true;
+    const { x, y } = getCoords(e);
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!isDrawing) return;
+    const { x, y } = getCoords(e);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+  });
+
+  // Stop drawing when lifting finger/mouse or leaving the square
+  window.addEventListener('pointerup', () => isDrawing = false);
+  canvas.addEventListener('pointerleave', () => isDrawing = false);
+</script>
+    
+  </body>
+</html>
